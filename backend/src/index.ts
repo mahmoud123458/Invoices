@@ -26,12 +26,19 @@ const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3000')
 
 // Middleware
 app.use(cors({
-  origin: true,
+  // Only the origins listed in CORS_ORIGINS may read responses cross-origin.
+  // Requests with no Origin header (same-origin calls, server-to-server, curl) are allowed.
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(null, false);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
 }));
-app.options('*', cors());
 app.use(express.json());
 app.use(morgan('dev'));
 
