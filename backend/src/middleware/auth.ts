@@ -41,14 +41,14 @@ export const protect = async (
   }
 
   const secret = process.env.JWT_SECRET;
-  if (!secret && process.env.NODE_ENV === 'production') {
+  if (!secret) {
     res.status(500).json({ success: false, message: 'Authentication is not configured' });
     return;
   }
 
   let decoded: string | JwtPayload;
   try {
-    decoded = jwt.verify(authHeader.split(' ')[1], secret || 'secret');
+    decoded = jwt.verify(authHeader.split(' ')[1], secret);
   } catch {
     res.status(401).json({ success: false, message: 'Token invalid or expired' });
     return;
